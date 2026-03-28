@@ -1,52 +1,61 @@
 # Universal Web Scraper API (Playwright-based)
 
-A production-style scraping API built with **FastAPI + Playwright** for extracting structured data from modern websites.
+A production-style scraping API built with **FastAPI + Playwright** for extracting structured data from modern, JavaScript-heavy websites.
 
-This project was designed as a strong portfolio piece for **Upwork and GitHub**, aligned with work around **Python automation, web scraping, browser automation, API integrations, monitoring systems, and data extraction pipelines**. It directly supports the niche emphasized in my Upwork profile and project history around scraping, monitoring, bots, browser extensions, and automation work. fileciteturn0file0 It also mirrors the strongest keyword clusters in my Upwork filtering/scoring logic such as **Playwright, scraping, data extraction, browser automation, API integration, monitoring, and data pipelines**. fileciteturn0file1
+This project demonstrates a practical approach to building reliable scraping and automation systems that can be reused as backend services.
+
+---
 
 ## What this solves
 
-Many websites render content dynamically with JavaScript, which makes basic `requests + BeautifulSoup` scrapers unreliable.
+Many modern websites rely heavily on JavaScript rendering, which makes traditional scraping approaches (`requests`, `BeautifulSoup`) unreliable.
 
-This API solves that by using a real browser engine through Playwright, allowing you to:
+This API uses a real browser engine via Playwright, enabling:
 
-- scrape JavaScript-heavy websites
-- wait for page content or specific selectors
-- extract structured fields from CSS selectors
-- return clean page text for indexing / RAG ingestion
-- optionally capture screenshots
-- reuse the service as a backend API in larger automation systems
+* scraping dynamic content
+* waiting for page load states or specific selectors
+* extracting structured data from CSS selectors
+* returning clean text for downstream processing
+* optional screenshot capture
+* reuse as a backend service in automation workflows
+
+---
 
 ## Main features
 
-- **FastAPI REST API**
-- **Playwright-based browser automation**
-- **Structured selector extraction**
-- **Text extraction endpoint for pipelines / AI ingestion**
-- **Optional screenshot capture**
-- **Stealth-like headers**
-- **Optional resource blocking for performance**
-- **Validation for selector schema**
-- **Useful base for monitoring, job scraping, marketplace scraping, and alert systems**
+* FastAPI REST API
+* Playwright-based browser automation
+* Structured selector extraction
+* Text extraction endpoint
+* Optional screenshot capture
+* Optional resource blocking for performance
+* Input validation using Pydantic
+* Designed for extensibility
 
-## Suggested use cases
+---
 
-- marketplace listing monitoring
-- job board scraping
-- e-commerce product extraction
-- competitor price monitoring
-- lead generation pipelines
-- content indexing for RAG / embeddings
-- internal automation tools that need web data as JSON
+## Example use cases
+
+* marketplace and listing monitoring
+* job board scraping
+* e-commerce data extraction
+* competitor tracking
+* lead generation pipelines
+* content indexing and preprocessing
+* internal automation tools
+
+---
 
 ## Tech stack
 
-- Python
-- FastAPI
-- Playwright
-- Pydantic
-- BeautifulSoup
-- Uvicorn
+* Python
+* FastAPI
+* Playwright
+* Pydantic
+* BeautifulSoup
+* Uvicorn
+
+---
 
 ## Project structure
 
@@ -58,15 +67,20 @@ universal-web-scraper-api/
 └── README.md
 ```
 
+---
+
 ## Installation
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # Linux / macOS
 # .venv\Scripts\activate   # Windows
+
 pip install -r requirements.txt
 playwright install chromium
 ```
+
+---
 
 ## Run locally
 
@@ -74,19 +88,19 @@ playwright install chromium
 uvicorn app.main:app --reload
 ```
 
-Swagger UI will be available at:
+Open:
 
-```text
+```
 http://127.0.0.1:8000/docs
 ```
 
+---
+
 ## API endpoints
 
-### 1) Health check
+### Health check
 
 `GET /health`
-
-Example response:
 
 ```json
 {
@@ -95,75 +109,18 @@ Example response:
 }
 ```
 
-### 2) Structured scraping
+---
+
+### Structured scraping
 
 `POST /scrape`
 
-Example request:
-
-```json
-{
-  "url": "https://example.com",
-  "wait_until": "networkidle",
-  "timeout_ms": 30000,
-  "selectors": [
-    {
-      "name": "page_title",
-      "selector": "h1",
-      "all": false,
-      "required": true
-    },
-    {
-      "name": "links",
-      "selector": "a",
-      "attribute": "href",
-      "all": true,
-      "required": false
-    }
-  ],
-  "take_screenshot": false,
-  "return_html": false,
-  "block_resources": false
-}
-```
-
-Example response:
-
-```json
-{
-  "url": "https://example.com",
-  "final_url": "https://example.com/",
-  "title": "Example Domain",
-  "status_code": 200,
-  "data": {
-    "page_title": "Example Domain",
-    "links": [
-      "https://www.iana.org/domains/example"
-    ]
-  },
-  "screenshot_base64": null,
-  "html": null,
-  "metadata": {
-    "domain": "example.com",
-    "selector_count": 2,
-    "requested_wait_for_selector": null,
-    "resource_blocking": false
-  }
-}
-```
-
-### 3) Text scraping for AI / indexing
-
-`POST /scrape/text`
-
-Example request:
-
 ```json
 {
   "url": "https://example.com",
   "selectors": [
     {
-      "name": "headline",
+      "name": "title",
       "selector": "h1",
       "required": true
     }
@@ -171,81 +128,60 @@ Example request:
 }
 ```
 
-This endpoint returns:
+---
 
-- clean page text
-- page title
-- final URL
-- optional structured selector extraction
+### Text extraction
 
-## Notes about the current implementation
+`POST /scrape/text`
+
+Returns:
+
+* cleaned page text
+* title
+* final URL
+* optional structured fields
+
+---
+
+## Implementation notes
 
 ### Screenshot field
-The current demo implementation returns screenshot bytes as a hex string in `screenshot_base64` for simplicity. For a real production deployment, I would typically either:
 
-- change it to actual Base64 encoding
-- store screenshots in S3 / object storage
-- return a signed URL instead of raw payload bytes
+Currently returned as a hex string for simplicity. In a production setup this would typically be:
+
+* Base64 encoded
+* stored in object storage (e.g. S3)
+* returned via signed URLs
+
+---
 
 ### Anti-bot handling
-This portfolio project keeps anti-bot logic intentionally simple and clean.
-In real client work I would usually extend it with:
 
-- rotating proxies
-- retry policies
-- cookie/session reuse
-- fingerprint hardening
-- queue-based execution
-- rate limiting and per-domain throttling
+This project keeps things intentionally simple.
 
-## How I would extend this for real client projects
+In real-world systems this would typically include:
 
-Depending on the use case, I would usually add some of the following:
+* proxy rotation
+* retry strategies
+* session/cookie reuse
+* rate limiting
+* queue-based execution
 
-- authentication / API keys
-- background job queue with Celery or RQ
-- PostgreSQL or MongoDB persistence
-- scheduled scraping with cron / Prefect / Airflow
-- change detection + Telegram / email alerts
-- per-domain scraper profiles
-- webhook delivery
-- export to CSV / JSON / S3
-- Docker deployment
-- OpenAI / embeddings pipeline for RAG workflows
+---
 
-## Why this is a strong Upwork portfolio project
+## Possible extensions
 
-This project demonstrates the exact type of work many clients are hiring for:
+* authentication (API keys)
+* background job queue (Celery / RQ)
+* database persistence
+* scheduled scraping
+* change detection and alerts
+* webhook delivery
+* export pipelines (CSV / S3)
+* Docker support
+* AI / embeddings integration
 
-- **web scraping**
-- **browser automation**
-- **Playwright-based extraction**
-- **structured API output**
-- **automation backends**
-- **monitoring and data pipeline foundations**
-
-It is especially relevant for clients looking for:
-
-- marketplace scraping tools
-- price monitoring systems
-- job board crawlers
-- lead extraction systems
-- custom backend APIs for browser-driven automation
-
-## Upwork portfolio description suggestion
-
-Built a FastAPI + Playwright scraping API for extracting structured data from modern JavaScript-heavy websites. The system supports configurable CSS selectors, selector validation, text extraction for indexing or RAG workflows, optional screenshots, and browser-based navigation for dynamic content. Designed as a reusable backend service for monitoring tools, data pipelines, and custom automation systems.
-
-## Future enhancements
-
-- add API key auth
-- add proxy rotation
-- add background tasks
-- add Dockerfile
-- add persistent job storage
-- add webhook callbacks
-- add diff detection for monitoring use cases
-- add actual Base64 screenshot encoding
+---
 
 ## License
 
